@@ -23,11 +23,13 @@ d["names"] = keep + added
 # 강 이름: 장부 rivers에 처음 나온 화(first_ep)가 있고 그 화가 공개 범위 안이면, positions의 강줄기와 함께 낸다
 rivers = []
 if upto:
-    PR = {r["id"]: r for r in (yaml.safe_load(open(positions, encoding="utf-8")).get("rivers") or [])}
+    _Y = yaml.safe_load(open(positions, encoding="utf-8"))
+    PR = {r["id"]: r for r in (_Y.get("rivers") or [])}
+    FROZEN = _Y.get("public_river_paths") or {}   # 공개 지도 그림(타일)과 맞춘 강줄기 — 있으면 이것을 쓴다
     for rv in L.get("rivers") or []:
         ep = rv.get("first_ep")
         if isinstance(ep, int) and ep <= upto and rv.get("id") in PR:
-            rivers.append({"name": str(rv.get("name") or PR[rv["id"]]["name"]), "path": PR[rv["id"]]["path"]})
+            rivers.append({"name": str(rv.get("name") or PR[rv["id"]]["name"]), "path": FROZEN.get(rv["id"]) or PR[rv["id"]]["path"]})
 d["rivers"] = rivers
 d["published_upto"] = upto
 json.dump(d, open(names, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
