@@ -87,6 +87,38 @@
    "y": 1656,
    "ep": 26,
    "src": "ledger"
+  },
+  {
+   "name": "여덟쥐 고개",
+   "kind": "주요",
+   "x": 5837,
+   "y": 1581,
+   "ep": 27,
+   "src": "ledger"
+  },
+  {
+   "name": "창귀의 고을",
+   "kind": "주요",
+   "x": 5830,
+   "y": 1562,
+   "ep": 28,
+   "src": "ledger"
+  },
+  {
+   "name": "금지된 벌판",
+   "kind": "보통",
+   "x": 5834,
+   "y": 1553,
+   "ep": 29,
+   "src": "ledger"
+  },
+  {
+   "name": "바위내",
+   "kind": "작은",
+   "x": 5858,
+   "y": 1627,
+   "ep": 29,
+   "src": "ledger"
   }
  ],
  "scale": {
@@ -127,7 +159,7 @@
    }
   ]
  },
- "published_upto": 26,
+ "published_upto": 32,
  "rivers": [
   {
    "name": "검은내",
