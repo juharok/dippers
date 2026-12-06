@@ -105,6 +105,14 @@
    "src": "ledger"
   },
   {
+   "name": "서낭당 돌무덤",
+   "kind": "작은",
+   "x": 5831,
+   "y": 1561,
+   "ep": 34,
+   "src": "ledger"
+  },
+  {
    "name": "금지된 벌판",
    "kind": "보통",
    "x": 5834,
@@ -159,7 +167,7 @@
    }
   ]
  },
- "published_upto": 32,
+ "published_upto": 36,
  "rivers": [
   {
    "name": "검은내",
