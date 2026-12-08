@@ -1506,27 +1506,25 @@ window.DSHARE=(function(){
     h+='<h4>나는 어떤 사람인가 <small>일간 '+STEMS[R.ds]+' · '+DM[R.ds][0]+'</small></h4><p>'+DM[R.ds][1]+'</p>';
     // 2. 오행
     var zero=[],low=0,ex=[];R.cnt.forEach(function(c,i){if(c===0)zero.push(i);if(c<R.cnt[low])low=i;if(c>=4)ex.push(i);});
-    h+='<h4>기운의 저울 <small>'+EL[R.dom]+' '+R.cnt[R.dom]+'자가 가장 짙다</small></h4><p>'+EL[R.dom]+'은 '+ELX[R.dom][0]+'이다. '+ELX[R.dom][1]+(R.why?' '+R.top.map(function(t){return EL[t]}).join("·")+'이 같은 수라 '+R.why+'의 기운을 따랐다.':'')+'</p>';
-    h+='<p>'+(ex.length?'다만 '+EL[ex[0]]+'이 지나치게 많다. '+ELX[ex[0]][2]+' ':'')+(zero.length?zero.map(function(i){return EL[i]}).join("·")+'의 기운은 한 점도 없다. '+zero.map(function(i){return G[i].fill}).join(", ")+'을 가까이 두면 빈 곳이 채워진다. 그 땅의 신이 당신을 모른다는 뜻이니, 언젠가 그쪽으로 길을 떠나라.':'다섯 기운이 모두 들어 있어 어느 신도 당신을 외면하지 않는다. 가장 옅은 것은 '+EL[low]+'이니, '+G[low].fill+'을 가까이 두면 좋다.')+'</p>';
+    h+='<h4>기운의 저울 <small>'+ELK[R.dom]+' '+R.cnt[R.dom]+'자가 가장 짙다</small></h4><p>'+josa(ELK[R.dom],'은','는')+' '+ELX[R.dom][0]+'이다. '+ELX[R.dom][1]+(R.why?' '+josa(R.top.map(function(t){return ELK[t]}).join("·"),'이','가')+' 같은 수라 '+R.why+'의 기운을 따랐다.':'')+'</p>';
+    h+='<p>'+(ex.length?'다만 '+josa(ELK[ex[0]],'이','가')+' 지나치게 많다. '+ELX[ex[0]][2]+' ':'')+(zero.length?zero.map(function(i){return ELK[i]}).join("·")+'의 기운은 한 점도 없다. '+zero.map(function(i){return G[i].fill}).join(", ")+'을 가까이 두면 빈 곳이 채워진다. 그 땅의 신이 당신을 모른다는 뜻이니, 언젠가 그쪽으로 길을 떠나라.':'다섯 기운이 모두 들어 있어 어느 신도 당신을 외면하지 않는다. 가장 옅은 것은 '+josa(ELK[low],'이니','니')+', '+G[low].fill+'을 가까이 두면 좋다.')+'</p>';
     // 3. 십성
     var tens={};R.P.forEach(function(p){if(p.k!=="일")tens[p.ts]=(tens[p.ts]||0)+1;tens[p.tb]=(tens[p.tb]||0)+1;});
     var tk=Object.keys(tens).sort(function(a,b){return tens[b]-tens[a]});
     h+='<h4>타고난 자리 <small>십성 · 많은 순</small></h4><ul class="sj-ten">';tk.slice(0,3).forEach(function(k){h+='<li><b>'+k+'</b><em>'+TENX[k][0]+' · '+tens[k]+'자</em><span>'+TENX[k][1]+'</span></li>'});h+='</ul>';
     var missing=["비견","식신","편재","정관","정인"].filter(function(k){return !tens[k]&&!tens[{비견:"겁재",식신:"상관",편재:"정재",정관:"편관",정인:"편인"}[k]]});
     if(missing.length)h+='<p class="sj-dim">'+missing.map(function(k){return TENX[k][0]}).join(", ")+'은 사주에 없다. 없는 것은 나쁜 것이 아니라 밖에서 구해야 하는 것이다.</p>';
-    // 4. 지신
-    h+='<h4>나를 맡은 지신</h4><p>태어난 해를 맡은 이는 <b>'+LU[R.yb]+'</b>('+BR[R.yb]+' · '+ANI[R.yb]+')'+(R.hb!=null?', 태어난 시진의 주인은 <b>'+LU[R.hb]+'</b>('+BR[R.hb]+' · '+ANI[R.hb]+')다. 이 두 지신의 시진에 당신은 조금 더 강해진다.':'다. 시각을 알면 시진의 주인도 알 수 있다.')+(window.DFORTUNE?' <span class="sj-dim">오늘 '+LU[R.yb]+'이 전하는 말: '+DFORTUNE(R.yb)+'</span>':'')+'</p>';
     h+='</div><div class="sj-sal"><p class="eyebrow">신살 神煞</p>';
-    if(R.sal.length){h+='<p class="sj-dim">사주에 끼어든 별 '+R.sal.length+'개. 살(煞)은 재앙이 아니라 쓰임이 정해지지 않은 힘이다.</p><ul>';R.sal.forEach(function(n){h+='<li><b>'+n+'</b><span>'+SALX[n][0]+'</span>'+(SALX[n][1]?'<span class="sj-ch">『신살』의 장 제목이기도 하다</span>':'')+'</li>'});h+='</ul>';}
+    if(R.sal.length){h+='<p class="sj-dim">사주에 끼어든 별 '+R.sal.length+'개. 살(煞)은 재앙이 아니라 쓰임이 정해지지 않은 힘이다.</p><ul>';R.sal.forEach(function(n){h+='<li><b>'+n+'</b><span>'+SALX[n][0]+'</span>'+'</li>'});h+='</ul>';}
     else h+='<p class="sj-nosal">끼어 있는 살이 없다. 드문 사주다. 별들이 조용히 지켜보고 있다.</p>';
     h+='</div></div><div class="sj-guard" style="--gc:'+EHEX[R.dom]+'">'+artHTML(R.dom)+'<div class="sj-gin"><p class="sj-gdir">'+g.dir+'</p><h3>당신은 <em style="color:'+ECOL[R.dom]+'">'+g.name+'</em>의<br>가호를 받고 있다</h3><p class="sj-gtxt">'+g.txt+'</p><p class="sj-gift"><b>가까이 둘 것</b>'+g.gift+'</p>'+
-    '<div class="sj-share" id="sj-share"><div class="sj-big"><button type="button" data-act="img">'+IC.share+'<span>이미지로 공유</span></button></div>'+
+    '<div class="sj-share" id="sj-share"><div class="sj-big"><button type="button" data-act="img">'+IC.share+'<span>공유</span></button></div>'+
     '<div class="sj-small"><a class="naver" data-sns="naver" href="#" target="_blank" rel="noopener" aria-label="네이버에 공유">'+IC.naver+'</a><button type="button" class="kakao" data-act="kakao" aria-label="카카오톡으로 보내기">'+IC.kakao+'</button><button type="button" class="insta" data-act="insta" aria-label="인스타그램에 올리기">'+IC.insta+'</button><a class="x" data-sns="x" href="#" target="_blank" rel="noopener" aria-label="X에 공유">'+IC.x+'</a><button type="button" class="dl" data-act="save" aria-label="이미지 저장">'+IC.img+'</button></div>'+
     '<p class="sj-hint" id="sj-hint"></p><div class="sj-imgwrap" id="sj-imgwrap" hidden></div></div></div></div></div>';
     out.innerHTML=(friend?'<div class="sj-friend"><p><b>친구가 보낸 가호</b>입니다. 끝까지 읽고, 맨 아래에서 당신의 가호도 확인해 보세요.</p></div>':'')+h+(friend?'<div class="sj-mine"><p>당신 곁에는 누가 서 있을까요?</p><button type="button" id="sj-mine" class="sj-minebtn">나도 가호 보기</button></div>':'')+GOHTML();if(friend){var shb=document.getElementById("sj-share");if(shb)shb.hidden=true;}wireShare();
     if(friend){var mb=document.getElementById("sj-mine");mb.addEventListener("click",function(){friend=false;out.innerHTML="";try{history.replaceState(null,"",location.pathname+location.search+"#saju")}catch(x){}di.value="";ti.value="";un.checked=false;ti.disabled=false;var fm=document.getElementById("sj-form");fm.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){di.focus()},400);gcEvent("saju-friend-mine");});}
   }
-function GOHTML(){return '<div class="sj-go"><div class="row"><button type="button" data-go="s-works" data-pane="p-peek7"><b>신살 엿보기</b><span>신에게 버림받은 무당의 복수극</span></button><a href="https://www.munpia.com/novel/detail/622206?mode=prefer" target="_blank" rel="noopener"><b>신살 읽기 ↗</b><span>문피아에서 연재 중</span></a></div></div>';}
+function GOHTML(){return '<div class="sj-go"><div class="row"><button type="button" data-go="s-works" data-pane="p-peek7"><b>신살 엿보기</b></button><a href="https://www.munpia.com/novel/detail/622206?mode=prefer" target="_blank" rel="noopener"><b>신살 읽기 ↗</b></a></div></div>';}
   var friend=false;
   function gcEvent(p){var n=0;(function t(){try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:p,title:p,event:true});return;}}catch(e){}if(++n<20)setTimeout(t,500);})();}window.gcEvent=gcEvent;
 
@@ -1540,15 +1538,15 @@ function GOHTML(){return '<div class="sj-go"><div class="row"><button type="butt
     var tk=Object.keys(tens).sort(function(a,b){return tens[b]-tens[a]}),top=tk[0];
     var kw=[STEMKW[R.ds][0],TENKW[top]||STEMKW[R.ds][1]];kw.push(R.sal.length&&SALKW[R.sal[0]]?SALKW[R.sal[0]]:STEMKW[R.ds][1]);
     kw=kw.filter(function(k,i){return kw.indexOf(k)===i});if(kw.length<3)kw.push(STEMKW[R.ds][1]);kw=kw.filter(function(k,i){return kw.indexOf(k)===i}).slice(0,3);
-    var zero=[];R.cnt.forEach(function(c,i){if(!c)zero.push(EL[i])});
+    var zero=[];R.cnt.forEach(function(c,i){if(!c)zero.push(ELK[i])});
     var L=[];
     L.push({h:"타고난 바탕",t:DM[R.ds][0].split(" ")[0]+" "+DM[R.ds][0].split(" ").slice(1).join(" ")+" — "+first(DM[R.ds][1])});
-    L.push({h:"기운의 저울",t:EL[R.dom]+josa(ELK[R.dom],"이","가").slice(1)+" "+R.cnt[R.dom]+"자로 가장 짙다. "+ELX[R.dom][0]+", "+ELX[R.dom][1].replace(/\.$/,"")+(zero.length?". 다만 "+zero.join("·")+(function(){var z=ELK[EL.indexOf(zero[zero.length-1])];return josa(z,"은","는").slice(z.length)})()+" 비어 있어, 그 기운을 가진 사람과 물건을 곁에 두면 채워진다.":".")});
+    L.push({h:"기운의 저울",t:josa(ELK[R.dom],"이","가")+" "+R.cnt[R.dom]+"자로 가장 짙다. "+ELX[R.dom][0]+", "+ELX[R.dom][1].replace(/\.$/,"")+(zero.length?". 다만 "+zero.join("·")+josa(zero[zero.length-1],"은","는").slice(zero[zero.length-1].length)+" 비어 있어, 그 기운을 가진 사람과 물건을 곁에 두면 채워진다.":".")});
     L.push({h:"가장 많은 십성",t:top+"("+TENX[top][0]+") "+tens[top]+"자 — "+first(TENX[top][1])});
     if(R.sal.length)L.push({h:"끼어든 별",t:R.sal[0]+" — "+first(SALX[R.sal[0]][0],2)+(R.sal.length>1?" 그 밖에 "+R.sal.slice(1).join(", ")+".":"")});
     else L.push({h:"끼어든 별",t:"끼어 있는 살이 없다. 드문 사주다."});
     return {kw:kw,lines:L};}
-  function shareText(){var R=last,g=G[R.dom],B=brief(R);return "나는 "+g.name+"("+g.han+")의 가호를 받고 있다. "+B.kw.map(function(k){return "#"+k.replace(/ /g,"")}).join(" ")+" · 사주 "+R.P.map(function(p){return STEMS[p.s]+BR[p.b]}).join(" ")+" · "+R.cnt.map(function(c,i){return EL[i]+c}).join(" ")+(R.sal.length?" · "+R.sal.join(" "):"")+" — 칠성록";}
+  function shareText(){var R=last,g=G[R.dom],B=brief(R);return "나는 "+g.name+"("+g.han+")의 가호를 받고 있다. "+B.kw.map(function(k){return "#"+k.replace(/ /g,"")}).join(" ")+" · 사주 "+R.P.map(function(p){return STEMS[p.s]+BR[p.b]}).join(" ")+" · "+R.cnt.map(function(c,i){return ELK[i]+c}).join(" ")+(R.sal.length?" · "+R.sal.join(" "):"")+" — 칠성록";}
   var TAGS="#칠성록 #DIPPERS #신살 #나의가호 #사주";
   function shareUrl(){return DSHARE.SITE+"saju/#"+(lastKey?"saju-"+lastKey:"saju");}
   function cardName(){return "DIPPERS-"+["cheongryong","jujak","hwangryong","baekho","hyeonmu"][last.dom]+".png";}
@@ -1597,7 +1595,7 @@ function GOHTML(){return '<div class="sj-go"><div class="row"><button type="butt
       }
     x.fillStyle=ink;x.font="400 72px 'Song Myung','Noto Serif KR',serif";x.fillText("당신은 "+g.name+"의",W/2,970);x.fillText("가호를 받고 있다",W/2,1056);
     x.font="600 44px 'Noto Serif KR',serif";var cols=W/2-(R.P.length-1)*70;R.P.slice().reverse().forEach(function(p,i){x.fillStyle=EHEX[SE[p.s]];x.fillText(STEMS[p.s],cols+i*140,1150);x.fillStyle=EHEX[BE[p.b]];x.fillText(BR[p.b],cols+i*140,1205);});
-    x.fillStyle=mut;x.font="400 24px 'IBM Plex Sans KR',sans-serif";x.fillText(R.cnt.map(function(c,i){return EL[i]+" "+c}).join("   ")+(R.sal.length?"   ·   "+R.sal.slice(0,3).join(" "):""),W/2,1262);
+    x.fillStyle=mut;x.font="400 24px 'IBM Plex Sans KR',sans-serif";x.fillText(R.cnt.map(function(c,i){return ELK[i]+" "+c}).join("   ")+(R.sal.length?"   ·   "+R.sal.slice(0,3).join(" "):""),W/2,1262);
     x.shadowBlur=0;
     // 한눈에 보는 사주(키워드 + 풀이 네 줄) — 이미지만 돌아다녀도 읽히게
     var B=brief(R),yy=1318;x.textAlign="center";x.font="600 32px 'IBM Plex Sans KR',sans-serif";var kws=B.kw.map(function(k){return "#"+k}),kwW=kws.map(function(k){return x.measureText(k).width+44}),kx=W/2-(kwW.reduce(function(a,b){return a+b},0)+16*(kws.length-1))/2;
