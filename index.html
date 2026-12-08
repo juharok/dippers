@@ -484,7 +484,7 @@ a.wcard,a.wl{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
 .sj-big button:active{transform:scale(.97)}
 .sj-big button:disabled{opacity:.6}
 .sj-big svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sj-friend{border:1px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--gold) 8%,transparent)}.sj-friend p{margin:0;font-family:var(--f-ui);font-size:14px;line-height:1.5}.sj-friend b{color:var(--gold)}.sj-friend button,.sj-go a,.sj-go button{font-family:var(--f-ui);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block}.sj-go{margin:22px 0 4px;border-top:1px solid var(--line);padding-top:18px}.sj-go .eyebrow{margin:0 0 6px}.sj-go h4{margin:0 0 12px;font-size:17px}.sj-go .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sj-go .row a,.sj-go .row button{background:var(--bg-2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-weight:400;line-height:1.45}.sj-go .row b{display:block;font-size:15px;margin-bottom:2px}.sj-go .row span{font-size:12.5px;color:var(--muted)}.sj-go .row a:hover,.sj-go .row button:hover{border-color:var(--gold)}.sj-small{display:flex;gap:8px}
+.sj-friend{border:1px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--gold) 8%,transparent)}.sj-friend p{margin:0;font-family:var(--f-ui);font-size:14px;line-height:1.5}.sj-friend b{color:var(--gold)}.sj-minebtn,.sj-go a,.sj-go button{font-family:var(--f-ui);font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block}.sj-go{margin:22px 0 4px;border-top:1px solid var(--line);padding-top:18px}.sj-go .eyebrow{margin:0 0 6px}.sj-go h4{margin:0 0 12px;font-size:17px}.sj-go .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sj-go .row a,.sj-go .row button{background:var(--bg-2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-weight:400;line-height:1.45}.sj-go .row b{display:block;font-size:15px;margin-bottom:2px}.sj-go .row span{font-size:12.5px;color:var(--muted)}.sj-go .row a:hover,.sj-go .row button:hover{border-color:var(--gold)}.sj-brief{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 18px;background:var(--bg-2)}.sj-brief .eyebrow{margin:0 0 8px}.sj-kw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.sj-kw span{font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 11px}.sj-brief dl{margin:0;display:grid;gap:8px}.sj-brief dt{font-family:var(--f-ui);font-size:12px;color:var(--muted)}.sj-brief dd{margin:0;font-size:15px;line-height:1.6}.sj-mine{margin:22px 0 0;border:1px solid var(--gold);border-radius:16px;padding:18px;text-align:center;background:color-mix(in srgb,var(--gold) 8%,transparent)}.sj-mine p{margin:0 0 12px;font-size:16px;line-height:1.6}.sj-small{display:flex;gap:8px}
 .sj-small a,.sj-small button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center;cursor:pointer;text-decoration:none;transition:color .2s,border-color .2s,transform .15s}
 .sj-small a:hover,.sj-small button:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px)}
 .sj-small svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1377,7 +1377,10 @@ window.DSHARE=(function(){
     insta:function(blob,name,caption){var f=null;try{f=new File([blob],name,{type:"image/png"})}catch(x){}
       var c=copy(caption).then(function(){return true},function(){return false});
       if(f&&mobile()&&navigator.share&&canFiles(f))return navigator.share({files:[f]}).then(function(){return "shared"},function(e){if(aborted(e))return "cancel";download(blob,name);return "saved";});
-      download(blob,name);return c.then(function(ok){return ok?"saved+caption":"saved"});}
+      download(blob,name);
+      // 공유 시트로 파일을 못 보내는 브라우저(카톡 안 브라우저·PC 등): 저장한 뒤 인스타그램을 바로 연다
+      if(mobile())setTimeout(function(){location.href="instagram://story-camera";},900);else try{window.open("https://www.instagram.com/","_blank","noopener")}catch(x){}
+      return c.then(function(ok){return ok?"saved+caption":"saved"});}
   };
 })();
 (function(){
@@ -1494,7 +1497,7 @@ window.DSHARE=(function(){
   function artHTML(i){return '<div class="sj-art"><img src="'+gsrc(i)+'" alt="'+G[i].name+'" width="1080" height="1080" decoding="async">'+
     (i===2?'<svg class="sj-bear-o" viewBox="0 0 400 400" aria-hidden="true"><defs><filter id="sjbearf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs><g filter="url(#sjbearf)"><ellipse cx="200" cy="262" rx="150" ry="112"/><ellipse cx="204" cy="122" rx="74" ry="56"/><circle cx="148" cy="78" r="19"/><circle cx="262" cy="74" r="17"/></g></svg>':'')+'</div>';}
   function render(R,note,key){lastKey=key||"";last=R;cardBlob=null;var out=document.getElementById("sj-out"),g=G[R.dom],h='',tot=R.P.length*2;
-    h+='<p class="sj-note">'+note+'</p><div class="sj-grid"><div class="sj-left"><div class="sj-pillars">';
+    var BF=brief(R);h+='<p class="sj-note">'+note+'</p><div class="sj-brief"><p class="eyebrow">한눈에 보는 사주</p><div class="sj-kw">'+BF.kw.map(function(k){return '<span>#'+k+'</span>'}).join('')+'</div><dl>'+BF.lines.map(function(l){return '<div><dt>'+l.h+'</dt><dd>'+l.t+'</dd></div>'}).join('')+'</dl></div><div class="sj-grid"><div class="sj-left"><div class="sj-pillars">';
     R.P.slice().reverse().forEach(function(p){h+='<div class="sj-p"><small>'+p.k+'주</small><em>'+p.ts+'</em><b style="color:'+ECOL[SE[p.s]]+'">'+STEMS[p.s]+'</b><b style="color:'+ECOL[BE[p.b]]+'">'+BR[p.b]+'</b><em>'+p.tb+'</em><span>'+STEMK[p.s]+BRK[p.b]+'</span><i>'+ANI[p.b]+'</i></div>';});
     h+='</div><div class="sj-bars" role="img" aria-label="오행 분포">';
     R.cnt.forEach(function(c,i){h+='<div class="sj-bar'+(i===R.dom?' on':'')+'"><span>'+EL[i]+' '+ELK[i]+'</span><div><i style="width:'+(c/tot*100)+'%;background:'+ECOL[i]+'"></i></div><b>'+c+'</b></div>';});
@@ -1517,16 +1520,35 @@ window.DSHARE=(function(){
     if(R.sal.length){h+='<p class="sj-dim">사주에 끼어든 별 '+R.sal.length+'개. 살(煞)은 재앙이 아니라 쓰임이 정해지지 않은 힘이다.</p><ul>';R.sal.forEach(function(n){h+='<li><b>'+n+'</b><span>'+SALX[n][0]+'</span>'+(SALX[n][1]?'<span class="sj-ch">『신살』의 장 제목이기도 하다</span>':'')+'</li>'});h+='</ul>';}
     else h+='<p class="sj-nosal">끼어 있는 살이 없다. 드문 사주다. 별들이 조용히 지켜보고 있다.</p>';
     h+='</div></div><div class="sj-guard" style="--gc:'+EHEX[R.dom]+'">'+artHTML(R.dom)+'<div class="sj-gin"><p class="sj-gdir">'+g.dir+'</p><h3>당신은 <em style="color:'+ECOL[R.dom]+'">'+g.name+'</em>의<br>가호를 받고 있다</h3><p class="sj-gtxt">'+g.txt+'</p><p class="sj-gift"><b>가까이 둘 것</b>'+g.gift+'</p>'+
-    '<div class="sj-share" id="sj-share"><div class="sj-big"><button type="button" data-act="img">'+IC.share+'<span>이미지로 공유</span></button><button type="button" data-act="link">'+IC.link+'<span>링크로 공유</span></button></div>'+
+    '<div class="sj-share" id="sj-share"><div class="sj-big"><button type="button" data-act="img">'+IC.share+'<span>이미지로 공유</span></button></div>'+
     '<div class="sj-small"><a class="naver" data-sns="naver" href="#" target="_blank" rel="noopener" aria-label="네이버에 공유">'+IC.naver+'</a><button type="button" class="kakao" data-act="kakao" aria-label="카카오톡으로 보내기">'+IC.kakao+'</button><button type="button" class="insta" data-act="insta" aria-label="인스타그램에 올리기">'+IC.insta+'</button><a class="x" data-sns="x" href="#" target="_blank" rel="noopener" aria-label="X에 공유">'+IC.x+'</a><button type="button" class="dl" data-act="save" aria-label="이미지 저장">'+IC.img+'</button></div>'+
     '<p class="sj-hint" id="sj-hint"></p><div class="sj-imgwrap" id="sj-imgwrap" hidden></div></div></div></div></div>';
-    out.innerHTML=(friend?'<div class="sj-friend"><p><b>친구가 보낸 가호</b>입니다. 당신 곁에는 누가 서 있을까요?</p><button type="button" id="sj-mine">나도 가호 보기</button></div>':'')+h+GOHTML();wireShare();
+    out.innerHTML=(friend?'<div class="sj-friend"><p><b>친구가 보낸 가호</b>입니다. 끝까지 읽고, 맨 아래에서 당신의 가호도 확인해 보세요.</p></div>':'')+h+(friend?'<div class="sj-mine"><p>당신 곁에는 누가 서 있을까요?</p><button type="button" id="sj-mine" class="sj-minebtn">나도 가호 보기</button></div>':'')+GOHTML();if(friend){var shb=document.getElementById("sj-share");if(shb)shb.hidden=true;}wireShare();
     if(friend){var mb=document.getElementById("sj-mine");mb.addEventListener("click",function(){friend=false;out.innerHTML="";try{history.replaceState(null,"",location.pathname+location.search+"#saju")}catch(x){}di.value="";ti.value="";un.checked=false;ti.disabled=false;var fm=document.getElementById("sj-form");fm.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){di.focus()},400);gcEvent("saju-friend-mine");});}
   }
-function GOHTML(){return '<div class="sj-go"><p class="eyebrow">이 신들이 사는 세계</p><h4>칠성록 둘러보기</h4><div class="row">'+'<button type="button" data-go="s-works" data-pane="p-peek7"><b>『신살』 엿보기</b><span>신에게 버림받은 무당의 복수극</span></button>'+'<button type="button" data-go="s-world" data-pane="p-map"><b>샛뭍 지도</b><span>이야기가 지나간 땅</span></button>'+'<button type="button" data-go="s-home"><b>칠성록 처음으로</b><span>일곱 별과 다섯 대륙</span></button>'+'<a href="https://www.munpia.com/novel/detail/622206?mode=prefer" target="_blank" rel="noopener"><b>문피아에서 읽기 ↗</b><span>지금 연재 중</span></a>'+'</div></div>';}
+function GOHTML(){return '<div class="sj-go"><div class="row"><button type="button" data-go="s-works" data-pane="p-peek7"><b>신살 엿보기</b><span>신에게 버림받은 무당의 복수극</span></button><a href="https://www.munpia.com/novel/detail/622206?mode=prefer" target="_blank" rel="noopener"><b>신살 읽기 ↗</b><span>문피아에서 연재 중</span></a></div></div>';}
   var friend=false;
   function gcEvent(p){var n=0;(function t(){try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:p,title:p,event:true});return;}}catch(e){}if(++n<20)setTimeout(t,500);})();}window.gcEvent=gcEvent;
-  function shareText(){var R=last,g=G[R.dom];return "나는 "+g.name+"("+g.han+")의 가호를 받고 있다. 사주 "+R.P.map(function(p){return STEMS[p.s]+BR[p.b]}).join(" ")+" · "+R.cnt.map(function(c,i){return EL[i]+c}).join(" ")+(R.sal.length?" · "+R.sal.join(" "):"")+" — 칠성록";}
+
+  /* 한눈에 보는 사주: 일간·오행·십성·신살에서 키워드 셋과 풀이 네 줄을 뽑는다(공유 카드와 화면에 함께 쓴다) */
+  var STEMKW=[["우직함","개척"],["끈기","적응력"],["열정","존재감"],["섬세함","온기"],["듬직함","포용"],["실속","보살핌"],["결단","의리"],["예리함","완벽주의"],["통찰","배짱"],["직관","감수성"]];
+  var TENKW={비견:"독립심",겁재:"승부사",식신:"손재주",상관:"말재주",편재:"사업 감각",정재:"살림꾼",편관:"돌파력",정관:"원칙",편인:"영감",정인:"배움"};
+  var SALKW={도화살:"매력",역마살:"떠도는 운",화개살:"예술혼",천을귀인:"귀인 복",양인살:"칼날 기운",괴강살:"우두머리 기질",백호대살:"강한 추진력",귀문관살:"예민한 촉",원진살:"애증",상문살:"이별의 그림자",천문성:"하늘 문"};
+  function first(t,n){n=n||2;var out="",rest=t;for(var k=0;k<n;k++){var i=rest.indexOf(". ");if(i<0){out+=rest;rest="";break;}out+=rest.slice(0,i+2);rest=rest.slice(i+2);}return out.trim();}
+  function josa(k,a,b){var c=k.charCodeAt(k.length-1)-44032;return k+(c>=0&&c<11172&&c%28?a:b);}
+  function brief(R){var tens={};R.P.forEach(function(p){if(p.k!=="일")tens[p.ts]=(tens[p.ts]||0)+1;tens[p.tb]=(tens[p.tb]||0)+1;});
+    var tk=Object.keys(tens).sort(function(a,b){return tens[b]-tens[a]}),top=tk[0];
+    var kw=[STEMKW[R.ds][0],TENKW[top]||STEMKW[R.ds][1]];kw.push(R.sal.length&&SALKW[R.sal[0]]?SALKW[R.sal[0]]:STEMKW[R.ds][1]);
+    kw=kw.filter(function(k,i){return kw.indexOf(k)===i});if(kw.length<3)kw.push(STEMKW[R.ds][1]);kw=kw.filter(function(k,i){return kw.indexOf(k)===i}).slice(0,3);
+    var zero=[];R.cnt.forEach(function(c,i){if(!c)zero.push(EL[i])});
+    var L=[];
+    L.push({h:"타고난 바탕",t:DM[R.ds][0].split(" ")[0]+" "+DM[R.ds][0].split(" ").slice(1).join(" ")+" — "+first(DM[R.ds][1])});
+    L.push({h:"기운의 저울",t:EL[R.dom]+josa(ELK[R.dom],"이","가").slice(1)+" "+R.cnt[R.dom]+"자로 가장 짙다. "+ELX[R.dom][0]+", "+ELX[R.dom][1].replace(/\.$/,"")+(zero.length?". 다만 "+zero.join("·")+(function(){var z=ELK[EL.indexOf(zero[zero.length-1])];return josa(z,"은","는").slice(z.length)})()+" 비어 있어, 그 기운을 가진 사람과 물건을 곁에 두면 채워진다.":".")});
+    L.push({h:"가장 많은 십성",t:top+"("+TENX[top][0]+") "+tens[top]+"자 — "+first(TENX[top][1])});
+    if(R.sal.length)L.push({h:"끼어든 별",t:R.sal[0]+" — "+first(SALX[R.sal[0]][0],2)+(R.sal.length>1?" 그 밖에 "+R.sal.slice(1).join(", ")+".":"")});
+    else L.push({h:"끼어든 별",t:"끼어 있는 살이 없다. 드문 사주다."});
+    return {kw:kw,lines:L};}
+  function shareText(){var R=last,g=G[R.dom],B=brief(R);return "나는 "+g.name+"("+g.han+")의 가호를 받고 있다. "+B.kw.map(function(k){return "#"+k.replace(/ /g,"")}).join(" ")+" · 사주 "+R.P.map(function(p){return STEMS[p.s]+BR[p.b]}).join(" ")+" · "+R.cnt.map(function(c,i){return EL[i]+c}).join(" ")+(R.sal.length?" · "+R.sal.join(" "):"")+" — 칠성록";}
   var TAGS="#칠성록 #DIPPERS #신살 #나의가호 #사주";
   function shareUrl(){return DSHARE.SITE+"saju/#"+(lastKey?"saju-"+lastKey:"saju");}
   function cardName(){return "DIPPERS-"+["cheongryong","jujak","hwangryong","baekho","hyeonmu"][last.dom]+".png";}
@@ -1536,7 +1558,7 @@ function GOHTML(){return '<div class="sj-go"><p class="eyebrow">이 신들이 �
     /* 카드는 결과가 나오자마자 미리 그려 둔다. 그래야 누르는 즉시 공유 창이 뜬다. */
     var gi=gimg(last.dom),mine=last;if(artOK(gi))setTimeout(function(){if(!cardBlob&&last)cardBlob=makeCard();},60);else{gi.addEventListener("load",function(){if(last===mine){cardBlob=makeCard();}},{once:true});setTimeout(function(){if(!cardBlob&&last)cardBlob=makeCard();},60);}
     var MSG={"copied":"링크를 복사했습니다. 붙여넣으면 같은 풀이가 바로 열립니다.","saved+copied":"이미지를 저장하고 링크도 복사했습니다.","saved":"이미지를 저장했습니다.",
-      "copied-kakao":"링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 보내세요.","saved+caption":"이미지를 저장하고 캡션·해시태그를 복사했습니다. 인스타그램에 이미지를 올리고 캡션에 붙여넣으세요.","fail":u};
+      "copied-kakao":"링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 보내세요.","saved+caption":"이미지를 저장하고 캡션·해시태그를 복사했습니다. 인스타그램이 열리면 방금 저장한 이미지를 고르고, 캡션 칸에 붙여넣으세요.","fail":u};
     function say(r){hint.textContent=MSG[r]||"";}
     box.addEventListener("click",function(e){var sn=e.target.closest("a[data-sns]");if(sn)gcEvent("share-"+sn.dataset.sns);var b=e.target.closest("button[data-act]");if(!b)return;var act=b.dataset.act;gcEvent("share-"+act);if(!cardBlob)cardBlob=makeCard();hint.textContent="";
       if(window.claude&&claude.use&&(act==="img"||act==="save"||act==="insta")){saveViaClaude(b);if(act!=="save")DSHARE.copy((act==="insta"?t+"\n"+u+"\n"+TAGS+" #"+g.name+"의가호":t+"\n"+u)).catch(function(){});return;}
@@ -1552,7 +1574,7 @@ function GOHTML(){return '<div class="sj-go"><p class="eyebrow">이 신들이 �
     claude.use("downloads").then(function(dl){if(!dl){fallback();return;}
       dl.save({filename:cardName(),data:cardBlob.blob}).then(function(){hint.textContent="이미지를 저장했습니다. 정식 사이트("+DSHARE.SITE+")에서는 바로 공유 창이 열립니다.";done();},function(err){if(err&&err.code==="declined"){done();return;}fallback();});
     },fallback);}
-  function makeCard(){var R=last,g=G[R.dom],W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  function makeCard(){var R=last,g=G[R.dom],W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
     var th=document.documentElement.getAttribute("data-theme"),dark=th==="dark"||(th!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
     var bg=dark?"#0A0D18":"#E8EAEC",ink=dark?"#E7E2D4":"#1A1E2C",mut=dark?"#8E93AA":"#565C70",gold=dark?"#D7B56B":"#8C6A1F",gc=EHEX[R.dom];
     var art=gimg(R.dom);
@@ -1576,7 +1598,15 @@ function GOHTML(){return '<div class="sj-go"><p class="eyebrow">이 신들이 �
     x.fillStyle=ink;x.font="400 72px 'Song Myung','Noto Serif KR',serif";x.fillText("당신은 "+g.name+"의",W/2,970);x.fillText("가호를 받고 있다",W/2,1056);
     x.font="600 44px 'Noto Serif KR',serif";var cols=W/2-(R.P.length-1)*70;R.P.slice().reverse().forEach(function(p,i){x.fillStyle=EHEX[SE[p.s]];x.fillText(STEMS[p.s],cols+i*140,1150);x.fillStyle=EHEX[BE[p.b]];x.fillText(BR[p.b],cols+i*140,1205);});
     x.fillStyle=mut;x.font="400 24px 'IBM Plex Sans KR',sans-serif";x.fillText(R.cnt.map(function(c,i){return EL[i]+" "+c}).join("   ")+(R.sal.length?"   ·   "+R.sal.slice(0,3).join(" "):""),W/2,1262);
-    x.fillStyle=gold;x.font="600 28px 'IBM Plex Sans KR',sans-serif";x.fillText("D I P P E R S",W/2,1318);x.shadowBlur=0;
+    x.shadowBlur=0;
+    // 한눈에 보는 사주(키워드 + 풀이 네 줄) — 이미지만 돌아다녀도 읽히게
+    var B=brief(R),yy=1318;x.textAlign="center";x.font="600 32px 'IBM Plex Sans KR',sans-serif";var kws=B.kw.map(function(k){return "#"+k}),kwW=kws.map(function(k){return x.measureText(k).width+44}),kx=W/2-(kwW.reduce(function(a,b){return a+b},0)+16*(kws.length-1))/2;
+    kws.forEach(function(k,i){var w=kwW[i];x.strokeStyle=gold;x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(kx,yy-38,w,54,27);else x.rect(kx,yy-38,w,54);x.stroke();x.fillStyle=gold;x.fillText(k,kx+w/2,yy);kx+=w+16;});
+    yy+=78;x.textAlign="left";var LX=90,MW=W-180;
+    function wrap(t,font,lh,col){x.font=font;x.fillStyle=col;var line="";for(var i=0;i<t.length;i++){var c=t[i],tt=line+c;if(x.measureText(tt).width>MW&&line){x.fillText(line,LX,yy);yy+=lh;line=c===" "?"":c;}else line=tt;}if(line){x.fillText(line,LX,yy);yy+=lh;}}
+    B.lines.forEach(function(l){if(yy>1760)return;wrap(l.h,"600 23px 'IBM Plex Sans KR',sans-serif",33,gold);wrap(l.t,"400 27px 'IBM Plex Sans KR',sans-serif",38,ink);yy+=12;});
+    x.textAlign="center";x.fillStyle=gold;x.font="600 28px 'IBM Plex Sans KR',sans-serif";x.fillText("D I P P E R S",W/2,1868);
+    x.fillStyle=mut;x.font="400 26px 'IBM Plex Sans KR',sans-serif";x.fillText("나의 가호 보기 · juharok.github.io/dippers/saju",W/2,1904);
     var url=cv.toDataURL("image/png"),bin=atob(url.split(",")[1]),arr=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);
     return {url:url,blob:new Blob([arr],{type:"image/png"})};}
   var f=document.getElementById("sj-form");if(!f){window.DSaju={calc:calc};return;}
@@ -1590,9 +1620,10 @@ function GOHTML(){return '<div class="sj-go"><p class="eyebrow">이 신들이 �
   un.addEventListener("change",function(){ti.disabled=un.checked});
   f.addEventListener("submit",function(e){e.preventDefault();friend=false;run();gcEvent("saju-run")});
   var mm=/^#saju-(\d{4})(\d{2})(\d{2})-(x|(\d{2})(\d{2}))$/.exec(location.hash);
-  if(mm){friend=true;di.value=mm[1]+"-"+mm[2]+"-"+mm[3];if(mm[4]==="x"){un.checked=true;ti.disabled=true;}else ti.value=mm[5]+":"+mm[6];run();if(window.DSajuOpen)window.DSajuOpen();gcEvent("saju-friend-link");setTimeout(function(){var fb=document.querySelector(".sj-friend");if(!fb)return;var sc=fb.closest(".screen");if(sc){sc.scrollTop+=fb.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;}else{fb.scrollIntoView({block:"start"});window.scrollBy(0,-90);}},700);}
+  if(mm){friend=true;di.value=mm[1]+"-"+mm[2]+"-"+mm[3];if(mm[4]==="x"){un.checked=true;ti.disabled=true;}else ti.value=mm[5]+":"+mm[6];run();if(window.DSajuOpen)window.DSajuOpen();gcEvent("saju-friend-link");[700,1600].forEach(function(dl){setTimeout(function(){var fb=document.querySelector(".sj-friend");if(!fb)return;var sc=fb.closest(".screen");if(sc){sc.scrollTop+=fb.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;}else{window.scrollTo({top:fb.getBoundingClientRect().top+window.scrollY-120,behavior:"auto"});}},dl);});}
   else if(location.hash==="#saju"){if(window.DSajuOpen)window.DSajuOpen();}
   if(/[?&]from=saju/.test(location.search))gcEvent("saju-landing");
+  else if(!/^#saju/.test(location.hash))gcEvent("main-landing");
   window.DSaju={calc:calc};
 })();
 </script>
