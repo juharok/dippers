@@ -1645,7 +1645,8 @@ window.DSHARE=(function(){
     link:function(title,text,url){if(mobile()&&navigator.share)return navigator.share({title:title,text:text,url:url}).then(function(){return "shared"},function(e){if(aborted(e))return "cancel";return copy(text+"\n"+url).then(function(){return "copied"})});
       return copy(text+"\n"+url).then(function(){return "copied"},function(){return "fail"});},
     /* 카카오톡: 키가 있으면 친구 고르기 창, 없으면 휴대폰은 공유 시트, PC는 복사 */
-    kakao:function(o){if(window.Kakao&&Kakao.Share&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:"feed",content:Object.assign({title:o.title},o.desc?{description:o.desc}:{},{imageUrl:SITE+"og.jpg",imageWidth:1200,imageHeight:630,link:{mobileWebUrl:o.url,webUrl:o.url}}),buttons:[{title:o.button||"나도 해 보기",link:{mobileWebUrl:o.url,webUrl:o.url}}]});return Promise.resolve("kakao")}catch(x){}}
+    kakao:function(o){var self=this;if(KEY&&!(window.Kakao&&Kakao.Share&&Kakao.isInitialized())){return kakao().then(function(){return self._k(o)},function(){return "kakao-fail:카카오 SDK를 불러오지 못했습니다"});}return self._k(o);},
+    _k:function(o){if(window.Kakao&&Kakao.Share&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:"feed",content:Object.assign({title:o.title},o.desc?{description:o.desc}:{},{imageUrl:SITE+"og.jpg",imageWidth:1200,imageHeight:630,link:{mobileWebUrl:o.url,webUrl:o.url}}),buttons:[{title:o.button||"나도 해 보기",link:{mobileWebUrl:o.url,webUrl:o.url}}]});return Promise.resolve("kakao")}catch(x){return Promise.resolve("kakao-fail:"+((x&&(x.message||x.name))||x))}}
       if(mobile()&&navigator.share){var f=null;if(o.blob){try{f=new File([o.blob],o.name,{type:"image/png"})}catch(x){}}
         var d=f&&canFiles(f)?{files:[f],text:o.text+"\n"+o.url}:{title:o.title,text:o.text,url:o.url};
         return navigator.share(d).then(function(){return "shared"},function(e){return aborted(e)?"cancel":copy(o.text+"\n"+o.url).then(function(){return "copied"})});}
@@ -1871,7 +1872,7 @@ function GOHTML(){return '<div class="sj-go"><div class="row"><a href="#works"><
       function who(t){return fr?t.replace(/상대가/g,"내가").replace(/상대를/g,"나를").replace(/상대에게/g,"나에게").replace(/이 사주가/g,"친구가").replace(/이 사주를/g,"친구를").replace(/이 사주에/g,"친구에게"):t.replace(/이 사주가/g,"내가").replace(/이 사주를/g,"나를").replace(/이 사주에/g,"나에게");}
       r.lines=r.lines.map(function(x){return [x[0],who(x[1])]});
       res.innerHTML='<div class="sc"><b>'+r.score+'</b><span>'+r.head+'</span></div><div class="bar"><i style="width:'+r.score+'%"></i></div><dl>'+r.lines.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl>';res.hidden=false;});}
-  function shareText(){var R=last,g=G[R.dom],B=brief(R);return "나는 "+g.name+"("+g.han+")의 가호를 받고 있다. "+B.kw.map(function(k){return "#"+k.replace(/ /g,"")}).join(" ")+" · 사주 "+R.P.map(function(p){return STEMS[p.s]+BR[p.b]}).join(" ")+" · "+R.cnt.map(function(c,i){return ELK[i]+c}).join(" ")+(R.sal.length?" · "+R.sal.join(" "):"")+" — 칠성록";}
+  function shareText(){return "당신의 수호신은?";}
   var TAGS="#칠성록 #DIPPERS #신살 #나의가호 #사주";
   function shareUrl(){return DSHARE.SITE+"saju/#"+(lastKey?"saju-"+lastKey:"saju");}
   function cardName(){return "DIPPERS-"+["cheongryong","jujak","hwangryong","baekho","hyeonmu"][last.dom]+".png";}
@@ -1880,7 +1881,7 @@ function GOHTML(){return '<div class="sj-go"><div class="row"><a href="#works"><
     var gi=gimg(last.dom),mine=last;if(artOK(gi))setTimeout(function(){if(!cardBlob&&last)cardBlob=makeCard();},60);else{gi.addEventListener("load",function(){if(last===mine){cardBlob=makeCard();}},{once:true});setTimeout(function(){if(!cardBlob&&last)cardBlob=makeCard();},60);}
     var MSG={"copied":"링크를 복사했습니다. 붙여넣으면 같은 풀이가 바로 열립니다.","saved+copied":"이미지를 저장하고 링크도 복사했습니다.","saved":"이미지를 저장했습니다.",
       "copied-kakao":"링크를 복사했습니다. 카카오톡 대화창에 붙여넣어 보내세요.","saved+caption":"이미지를 저장하고 캡션·해시태그를 복사했습니다. 인스타그램이 열리면 방금 저장한 이미지를 고르고, 캡션 칸에 붙여넣으세요.","fail":u};
-    function say(r){hint.textContent=MSG[r]||"";}
+    function say(r){if(typeof r==="string"&&r.indexOf("kakao-fail:")===0){hint.textContent="카카오톡 보내기 실패 — "+r.slice(11)+" (이 문구를 캡처해 주세요)";return;}hint.textContent=MSG[r]||"";}
     box.addEventListener("click",function(e){var sn=e.target.closest("a[data-sns]");if(sn)gcEvent("share-"+sn.dataset.sns);var b=e.target.closest("button[data-act]");if(!b)return;var act=b.dataset.act;gcEvent("share-"+act);if(!cardBlob)cardBlob=makeCard();hint.textContent="";
       if(window.claude&&claude.use&&(act==="img"||act==="save"||act==="insta")){saveViaClaude(b);if(act!=="save")DSHARE.copy((act==="insta"?t+"\n"+u+"\n"+TAGS+" #"+g.name+"의가호":t+"\n"+u)).catch(function(){});return;}
       if(act==="img")DSHARE.image(cardBlob.blob,cardName(),t,u).then(say);
