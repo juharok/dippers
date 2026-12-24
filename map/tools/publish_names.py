@@ -14,7 +14,7 @@ if upto:
     P = {p["id"]: p for p in (yaml.safe_load(open(positions, encoding="utf-8")).get("places") or [])}
     for pl in L.get("places") or []:
         ep = pl.get("first_ep")
-        if not isinstance(ep, int) or ep > upto or pl.get("status") != "원고" or pl["id"] not in P:
+        if not isinstance(ep, int) or ep > upto or pl.get("status") != "원고" or pl["id"] not in P or P[pl["id"]].get("public") is False:   # positions에서 public: false면 공개하지 않는다
             continue
         name = re.sub(r"\s*\(.*$", "", str(pl["name"])).strip()      # 「(이름 미정)」 같은 괄호 설명은 뺀다
         tier = P[pl["id"]].get("importance") or "보통"      # 주요 · 보통 · 작은(점만)
