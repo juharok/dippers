@@ -1171,13 +1171,13 @@ footer .big{background:linear-gradient(100deg,var(--ink) 0 40%,var(--gold) 50%,v
   </section>
 
 
-  <section class="blk" id="byeol" data-mark="星">
+  <section class="blk" id="moim" data-mark="合">
     <div class="wrap">
       <div class="head">
-        <div><p class="eyebrow">놀이 · 별자리</p><h2>우리 별자리</h2></div>
-        <p>한 사람이 별 하나가 된다. 단톡방 사람들이 차례로 들어와 북두칠성의 일곱 자리를 채우면, 누가 누구와 잘 맞고 누구와 부딪치는지 드러난다.</p>
+        <div><p class="eyebrow">놀이 · 모임</p><h2>모임 궁합</h2></div>
+        <p>셋부터 일곱까지, 모인 사람들의 일주를 서로 견준다. 누가 누구와 잘 맞고, 누가 모임을 이어 주고, 어떤 기운이 비었는지 한눈에 본다.</p>
       </div>
-      <div id="byeol-root"></div>
+      <div id="moim-root"></div>
     </div>
   </section>
 
@@ -1807,7 +1807,7 @@ window.DSHARE=(function(){
     if(R.sal.length){h+='<p class="sj-dim">사주에 끼어든 별 '+R.sal.length+'개. 살(煞)은 재앙이 아니라 쓰임이 정해지지 않은 힘이다.</p><ul>';R.sal.forEach(function(n){h+='<li><b>'+n+'</b><span>'+SALX[n][0]+'</span>'+'</li>'});h+='</ul>';}
     else h+='<p class="sj-nosal">끼어 있는 살이 없다. 드문 사주다. 별들이 조용히 지켜보고 있다.</p>';
     h+='</div></div>'+guardHTML(R,true)+'</div>';
-    out.innerHTML=h+ghFormHTML()+'<div class="sj-mine"><p>단톡방 사람들과는 어떤 별자리가 될까요?</p><button type="button" class="sj-minebtn" data-byeol>우리 별자리 만들기</button></div>'+GOHTML();wireShare();wireGH();
+    out.innerHTML=h+ghFormHTML()+'<div class="sj-mine"><p>여럿이 모이면 어떨까요?</p><button type="button" class="sj-minebtn" data-moim>모임 궁합 보기</button></div>'+GOHTML();wireShare();wireGH();
   }
 function GOHTML(){return '<p class="sj-more"><a href="#works">이 수호신들이 나오는 이야기 ›</a></p>';}
   var friend=false;
@@ -2003,7 +2003,7 @@ function GOHTML(){return '<p class="sj-more"><a href="#works">이 수호신들�
   if(fR||fG){if(fG)renderGH(fG,flip);else renderFriend(fR);if(window.DSajuOpen)window.DSajuOpen();gcEvent(fG?"saju-gunghap-link":"saju-friend-link");[700,1600].forEach(function(dl){setTimeout(function(){var fb=document.querySelector(".sj-friend");if(!fb)return;var sc=fb.closest(".screen");if(sc){sc.scrollTop+=fb.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;}else{window.scrollTo({top:fb.getBoundingClientRect().top+window.scrollY-120,behavior:"auto"});}},dl);});}
   else if(location.hash==="#saju"){if(window.DSajuOpen)window.DSajuOpen();}
   if(/[?&]from=saju/.test(location.search))gcEvent("saju-landing");
-  else if(!/^#(saju|byeol)/.test(location.hash))gcEvent("main-landing");
+  else if(!/^#(saju|moim)/.test(location.hash))gcEvent("main-landing");
   window.DSaju={calc:calc,last:function(){return friend?null:last},facts:facts,G:G,EHEX:EHEX,STEMK:STEMK,BRK:BRK,DM:DM,toCard:toCard,saveViaClaude:saveViaClaude};
 })();
 </script>
@@ -2155,5 +2155,5 @@ window.DGB_FORM=window.DGB_FORM||{form:"1FAIpQLSeF6YXFrMYywiyO2jHp8I-fafDAWqvNkb
   load();
 })();
 </script>
-<script src="byeol/byeol.js"></script>
+<script src="moim/moim.js"></script>
 <script>if("serviceWorker" in navigator){var _had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()});navigator.serviceWorker.addEventListener("controllerchange",function(){if(_had&&!window._rl){window._rl=1;location.reload();}});}</script><script>(function(){if(!/github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://juharok.goatcounter.com/count");document.body.appendChild(s)})()</script></body></html>
