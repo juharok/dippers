@@ -5,7 +5,7 @@
   "use strict";
   var root=document.getElementById("byeol-root"),J=window.DSaju,SH=window.DSHARE;
   if(!root||!J||!SH)return;
-  var MAX=7,KEY="dippers-byeol",ONES=[1,1,1,1,1];
+  var MAX=7,KEY="dippers-byeol";
   var STAR=["천추","천선","천기","천권","옥형","개양","요광"];            // 홈의 일곱 별과 같은 차례
   var PT=[[470,96],[492,214],[360,250],[330,150],[236,132],[158,108],[58,150]];
   var LINE=[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]];
@@ -26,6 +26,7 @@
    '.by-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}.by-list li+li{border-top:1px solid var(--line)}'+
    '.by-list button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:58px;padding:10px 14px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.by-list i{width:10px;height:10px;border-radius:50%;grid-row:1/3}.by-list b{font-size:15px;overflow-wrap:anywhere}.by-list span{font-size:13px;color:var(--muted);grid-column:2/4}.by-list small{font-size:12px;color:var(--muted)}'+
    '.by-list ol{list-style:none;margin:0;padding:0 14px 12px 36px;display:grid;gap:4px;font-size:14px}.by-list ol li{display:flex;justify-content:space-between;border:0!important}.by-list ol b{color:var(--gold)}'+
+   '.by-list ol li{flex-wrap:wrap}.by-list ol small{flex:1 1 100%;line-height:1.5}.by-rows{flex:1 1 100%;display:grid;gap:12px}.by fieldset{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0;padding:10px 14px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}.by legend{padding:0 6px;font-size:13px;font-weight:600;color:var(--gold)}.by form .plus{flex:1 1 100%;border-style:dashed;border-radius:10px}.by-pairs em{display:block}.by-how{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px;font-size:13px;line-height:1.65;color:var(--muted)}.by-how summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}.by-how ul{margin:8px 0;padding-left:20px}.by-how p:last-child{margin-bottom:14px}'+
    '.by-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.by-act button,.by form button{min-height:46px;padding:11px 20px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--gold);font:600 15px var(--f-ui);cursor:pointer}.by-act .on,.by form button.on{background:var(--gold);color:var(--bg)}.by .lnk{border:0!important;background:none;color:var(--muted);font:400 13px var(--f-ui);min-height:44px;padding:8px 10px;cursor:pointer}'+
    '.by-note{border:1px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.55;text-align:center;background:color-mix(in srgb,var(--gold) 8%,transparent)}.by-dim{font-size:12px;line-height:1.6;color:var(--muted);text-align:center}'+
    '.by form{display:flex;flex-wrap:wrap;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2)}.by form label{display:flex;flex-direction:column;gap:6px;flex:1 1 140px;min-width:0;font-size:12px;color:var(--muted)}.by form input{font:16px var(--f-ui);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;max-width:100%;box-sizing:border-box;width:100%}.by form button.on{flex:1 1 100%;border-radius:10px}.by form p{flex:1 1 100%}'+
@@ -51,10 +52,10 @@
 
   /* ── 이 기기의 기억: 본 별자리(링크에 있는 것만), 그 가운데 내가 누구인지 ── */
   function load(){try{var o=JSON.parse(localStorage.getItem(KEY));return o&&typeof o==="object"?o:{}}catch(x){return {}}}
-  function save(r){try{var o=load();o[r.gid]={h:toHash(r),me:r.me||"",dirty:!!r.dirty,t:Date.now()};
+  function save(r){try{var o=load();o[r.gid]={h:toHash(r),me:r.me||"",by:r.by||[],dirty:!!r.dirty,t:Date.now()};
     Object.keys(o).sort(function(a,b){return o[b].t-o[a].t}).slice(20).forEach(function(k){delete o[k]});localStorage.setItem(KEY,JSON.stringify(o));}catch(x){}}
   /* 같은 별자리의 갈라진 링크를 합친다. 뺀 사람은 되살리지 않는다 */
-  function merge(link){var k=load()[link.gid],old=k&&fromHash(k.h),r={gid:link.gid,me:k?k.me:"",gone:link.gone.slice(),m:[],dirty:false,over:[]};
+  function merge(link){var k=load()[link.gid],old=k&&fromHash(k.h),r={gid:link.gid,me:k?k.me:"",by:k&&k.by||[],gone:link.gone.slice(),m:[],dirty:false,over:[]};
     if(k&&!old)old={m:[],gone:[]};
     if(old)old.gone.forEach(function(i){if(r.gone.indexOf(i)<0){r.gone.push(i);if(link.m.some(function(p){return p.id===i}))r.dirty=true;}});
     link.m.concat(old?old.m:[]).forEach(function(p){if(r.gone.indexOf(p.id)>=0)return;var at=-1;r.m.forEach(function(q,i){if(q.id===p.id)at=i});
@@ -64,14 +65,28 @@
     if(r.me&&!r.m.some(function(p){return p.id===r.me}))r.me="";
     return r;}
 
-  /* ── 셈: 사주의 궁합에서 「기운의 보완」을 뺀 것. 앞뒤 차례와 상관없이 같은 점수가 나오게 늘 같은 쪽을 앞에 둔다 ── */
-  function score(a,b){if(a.ds*12+a.db>b.ds*12+b.db){var t=a;a=b;b=t;}return J.facts({ds:a.ds,db:a.db,dom:a.dom,cnt:ONES},{ds:b.ds,db:b.db,dom:b.dom,cnt:ONES}).sc;}
+  /* ── 셈: 두 사람의 일주(태어난 날의 두 글자)를 명리의 합·충·생극으로 견준다. 앞뒤 차례와 상관없이 같다 ── */
+  var EL=["목(木)","화(火)","토(土)","금(金)","수(水)"],GEN=["목생화","화생토","토생금","금생수","수생목"],KE=["목극토","화극금","토극수","금극목","수극화"],
+    HAP={"0,5":"갑기합","1,6":"을경합","2,7":"병신합","3,8":"정임합","4,9":"무계합"},CH={"0,6":"갑경충","1,7":"을신충","2,8":"병임충","3,9":"정계충"},
+    SIX=["0,1","2,11","3,10","4,9","5,8","6,7"],WON=["0,7","1,6","2,9","3,8","4,11","5,10"],HY=["2,5","5,8","2,8","1,10","7,10","1,7","0,3"];
+  function why(a,b){var x=Math.min(a.ds,b.ds),y=Math.max(a.ds,b.ds),k=x+","+y,e=x>>1,g=y>>1,d=(g-e+5)%5,L=[];
+    if(HAP[k])L.push([HAP[k],14,"두 일간이 짝을 이루어 끌린다"]);else if(CH[k])L.push([CH[k],-6,"두 일간이 정면으로 맞선다"]);
+    if(d===0)L.push(["둘 다 "+EL[e],4,"같은 기운이라 말하지 않아도 통한다"]);else if(d===1||d===4)L.push([GEN[d===1?e:g],8,"한쪽이 다른 쪽을 길러 준다"]);else if(!HAP[k]&&!CH[k])L.push([KE[d===2?e:g],-4,"한쪽이 다른 쪽을 누른다"]);
+    var p=Math.min(a.db,b.db),q=Math.max(a.db,b.db),z=p+","+q,nm2=J.BRK[p]+J.BRK[q];
+    if(SIX.indexOf(z)>=0)L.push([nm2+" 육합",10,"함께 지내면 생활이 잘 맞는다"]);else if(q-p===6)L.push([nm2+" 충",-9,"생활의 속도가 달라 자주 부딪친다"]);else if(p!==q&&(q-p)%4===0)L.push([nm2+" 삼합",8,"같은 데를 보고 함께 움직인다"]);
+    else if(WON.indexOf(z)>=0)L.push([nm2+" 원진",-7,"까닭 없이 서운해지기 쉽다"]);else if(HY.indexOf(z)>=0)L.push([nm2+" 형",-5,"서로를 고치려 든다"]);else if(p===q)L.push(["일지가 같은 "+J.BRK[p],5,"지내는 결이 닮았다"]);
+    return L;}
+  function score(a,b){return why(a,b).reduce(function(t,w){return t+w[1]},62);}
+  function sg(n){return n>0?"+"+n:"−"+(-n);}
+  function brief(a,b){return why(a,b).map(function(w){return w[0]}).join(" · ");}
+  /* 수호신 차례가 곧 목·화·토·금·수 */
   function read(m){var P=[],o={n:m.length,best:null,worst:null,calm:false,say:""};
     for(var i=0;i<m.length;i++)for(var j=i+1;j<m.length;j++)P.push({a:i,b:j,s:score(m[i],m[j])});
     if(P.length){o.best=P.reduce(function(x,y){return y.s>x.s?y:x});var w=P.reduce(function(x,y){return y.s<x.s?y:x});if(P.length>1){if(w.s>=60)o.calm=true;else if(w!==o.best)o.worst=w;}}
     if(m.length>=3){var c=[0,0,0,0,0];m.forEach(function(p){c[p.dom]++});var mx=Math.max.apply(null,c),top=m.filter(function(p){return c[p.dom]===mx})[0].dom,no=-1;
       for(var k=1;k<5&&no<0;k++)if(!c[(top+k)%5])no=(top+k)%5;
-      o.say=no<0?"없는 게 없는 별자리. 그래서 시끄럽다.":MANY[top]+", "+NONE[no]+".";}
+      o.say=no<0?"없는 게 없는 별자리. 그래서 시끄럽다.":MANY[top]+", "+NONE[no]+".";
+      o.base=no<0?"목·화·토·금·수가 모두 있는 별자리":EL[top]+(top===0||top===3?"이":"가")+" 짙은 사람이 "+NUM[mx]+", "+EL[no]+(no===0||no===3?"이":"가")+" 짙은 사람은 없다";}
     return o;}
   function head(s){return s>=85?"서로를 끌어당기는 사이":s>=73?"편안하게 오래 가는 사이":s>=60?"맞춰 가며 깊어지는 사이":"부딪치며 단단해지는 사이";}
 
@@ -80,28 +95,35 @@
     (Array.isArray(x)?x:x==null?[]:[x]).forEach(function(c){if(c)e.append(c)});return e;}   // 글자는 언제나 글자로만 넣는다
   function sv(t,a,x){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
   function nm(p){return p.id===R.me?"나":p.nick;}
-  var R=null,box=el("div",{class:"by"}),fresh="";root.append(box);
+  var R=null,box=el("div",{class:"by"}),fresh=[];root.append(box);
   function ev(n){if(window.gcEvent)window.gcEvent(n);}
   function sky(o){var s=sv("svg",{viewBox:"0 0 550 300",role:"img","aria-label":"북두칠성 일곱 자리 가운데 "+o.n+"자리가 찼다"}),m=R?R.m:[];
     LINE.forEach(function(l){var on=l[0]<m.length&&l[1]<m.length;s.append(sv("line",{x1:PT[l[0]][0],y1:PT[l[0]][1],x2:PT[l[1]][0],y2:PT[l[1]][1],stroke:"#E2C27A","stroke-width":on?1.6:1,opacity:on?.55:.18}));});
     [[o.best,"#FFE2A0",""],[o.worst,"#E0634C","7 7"]].forEach(function(q){if(!q[0]||o.n<3)return;var a=PT[q[0].a],b=PT[q[0].b],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
       s.append(sv("path",{d:"M"+a+" Q"+((a[0]+b[0])/2-dy/L*26)+","+((a[1]+b[1])/2+dx/L*26)+" "+b,fill:"none",stroke:q[1],"stroke-width":3,"stroke-dasharray":q[2],opacity:.9}));});
-    PT.forEach(function(p,i){var g=sv("g",{}),u=m[i];if(u){var c=J.EHEX[u.dom];g.append(sv("circle",{cx:p[0],cy:p[1],r:21,fill:c,opacity:.28}),sv("circle",{cx:p[0],cy:p[1],r:9,fill:c}),sv("circle",{cx:p[0],cy:p[1],r:3.6,fill:"#fff"}),sv("text",{x:p[0],y:p[1]+40},nm(u)));if(u.id===fresh)g.setAttribute("class","by-new");}
+    PT.forEach(function(p,i){var g=sv("g",{}),u=m[i];if(u){var c=J.EHEX[u.dom];g.append(sv("circle",{cx:p[0],cy:p[1],r:21,fill:c,opacity:.28}),sv("circle",{cx:p[0],cy:p[1],r:9,fill:c}),sv("circle",{cx:p[0],cy:p[1],r:3.6,fill:"#fff"}),sv("text",{x:p[0],y:p[1]+40},nm(u)));if(fresh.indexOf(u.id)>=0)g.setAttribute("class","by-new");}
       else g.append(sv("circle",{cx:p[0],cy:p[1],r:7,fill:"#0A0D18",stroke:"#7E8399","stroke-width":1.4,"stroke-dasharray":"3 3"}),sv("text",{x:p[0],y:p[1]+32,class:"e"},STAR[i]));s.append(g);});
     return s;}
-  function form(label,done){var last=J.last&&J.last(),use=!!last,nick=el("input",{type:"text",maxlength:"12",required:true,autocomplete:"off",placeholder:"실명 말고 별명"}),d=el("input",{type:"date",min:"1900-01-01",max:"2100-12-31"}),t=el("input",{type:"time"}),
-      dl=el("label",{},["생년월일 (양력)",d]),tl=el("label",{},["태어난 시각(모르면 비움)",t]),had=el("p",{class:"by-dim"},["방금 본 사주로 들어갑니다. ",el("button",{type:"button",class:"lnk",on:function(){use=false;sync();d.focus();}},"다른 생일로")]),err=el("p",{class:"by-dim",role:"alert"});
+  function row(last,mine){var use=!!last,nick=el("input",{type:"text",maxlength:"12",required:true,autocomplete:"off",placeholder:"실명 말고 별명"}),d=el("input",{type:"date",min:"1900-01-01",max:"2100-12-31"}),t=el("input",{type:"time"}),
+      dl=el("label",{},["생년월일 (양력)",d]),tl=el("label",{},["태어난 시각(모르면 비움)",t]),had=el("p",{class:"by-dim"},["방금 본 사주로 들어갑니다. ",el("button",{type:"button",class:"lnk",on:function(){use=false;sync();d.focus();}},"다른 생일로")]);
     function sync(){dl.hidden=tl.hidden=use;had.hidden=!use;d.required=!use;}sync();
-    var f=el("form",{},[el("label",{},["별명 (6자까지)",nick]),dl,tl,had,el("button",{class:"on"},label),err]);
-    f.addEventListener("submit",function(e){e.preventDefault();var n=clean(nick.value);if(!n){err.textContent="별명을 적어 주세요.";return;}var q=last;
-      if(!use){var v=d.value.split("-").map(Number),h=t.value?t.value.split(":").map(Number):[null,0];if(!(v[0]>=1900&&v[0]<=2100)){err.textContent="1900년부터 2100년 사이의 날짜를 넣어 주세요.";return;}q=J.calc(v[0],v[1],v[2],h[0],h[1]);}
-      done({nick:n,ds:q.ds,db:q.db,dom:q.dom});});
-    f.focusFirst=function(){nick.focus()};return f;}
+    var n=el("fieldset",{},[el("legend",{},mine?"나":"다른 사람"),el("label",{},["별명 (6자까지)",nick]),dl,tl,had]);
+    n.nick=nick;n.get=function(){var c=clean(nick.value),q=last;if(!c)return "별명을 적어 주세요.";
+      if(!use){var v=d.value.split("-").map(Number),h=t.value?t.value.split(":").map(Number):[null,0];if(!(v[0]>=1900&&v[0]<=2100))return "1900년부터 2100년 사이의 날짜를 넣어 주세요.";q=J.calc(v[0],v[1],v[2],h[0],h[1]);}
+      return {nick:c,ds:q.ds,db:q.db,dom:q.dom};};return n;}
+  /* 한 사람이 여러 사람을 한꺼번에 적을 수 있다. 첫 칸은 아직 내가 없을 때만 「나」 */
+  function form(label){var me=!(R&&R.me),room=MAX-(R?R.m.length:0),rows=[row(me&&J.last&&J.last(),me)],hold=el("div",{class:"by-rows"},rows),err=el("p",{class:"by-dim",role:"alert"}),ask=el("p",{class:"by-dim"},"다른 사람의 생일은 그 사람에게 물어보고 넣어 주세요."),
+      add=el("button",{type:"button",class:"plus",on:function(){var r=row(null,false),x=el("button",{type:"button",class:"lnk",on:function(){rows.splice(rows.indexOf(r),1);r.remove();sync();}},"이 칸 지우기");r.append(x);rows.push(r);hold.append(r);sync();r.nick.focus();}},"+ 한 사람 더 적기");
+    function sync(){add.hidden=rows.length>=room;ask.hidden=me&&rows.length<2;}sync();
+    var f=el("form",{},[hold,add,ask,el("button",{class:"on"},label),err]);
+    f.addEventListener("submit",function(e){e.preventDefault();var L=[];for(var i=0;i<rows.length;i++){var q=rows[i].get();if(typeof q==="string"){err.textContent=q;rows[i].nick.focus();return;}L.push(q);}join(L,me);});
+    f.focusFirst=function(){rows[0].nick.focus()};return f;}
   function setHash(h){try{history.replaceState(null,"",location.pathname+location.search+h)}catch(x){}}
-  function join(q){if(!R)R={gid:rid(6),m:[],gone:[],me:"",over:[]};if(R.m.length>=MAX)return;var made=!R.m.length;
-    do{q.id=rid(3)}while(R.gone.indexOf(q.id)>=0||R.m.some(function(p){return p.id===q.id}));
-    R.m.push(q);R.me=q.id;R.dirty=true;R.over=[];fresh=q.id;save(R);setHash(toHash(R));ev(made?"byeol-create":"byeol-join");draw();fresh="";root.scrollIntoView({block:"start"});}
-  function leave(){R.gone.push(R.me);R.m=R.m.filter(function(p){return p.id!==R.me});R.me="";R.dirty=true;
+  function join(L,me){if(!R)R={gid:rid(6),m:[],gone:[],me:"",by:[],over:[]};var made=!R.m.length;fresh=[];
+    L.slice(0,MAX-R.m.length).forEach(function(q,i){do{q.id=rid(3)}while(R.gone.indexOf(q.id)>=0||R.m.some(function(p){return p.id===q.id}));
+      R.m.push(q);fresh.push(q.id);if(me&&i===0)R.me=q.id;else R.by.push(q.id);});
+    R.dirty=true;R.over=[];save(R);setHash(toHash(R));ev(made?"byeol-create":"byeol-join");draw();fresh=[];root.scrollIntoView({block:"start"});}
+  function drop(id){R.gone.push(id);R.m=R.m.filter(function(p){return p.id!==id});if(R.me===id)R.me="";R.by=R.by.filter(function(i){return i!==id});R.dirty=true;
     if(!R.m.length){try{var o=load();delete o[R.gid];localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}R=null;setHash("#byeol");}else{save(R);setHash(toHash(R));}
     draw(R?"뺐습니다. 이미 단톡방에 올라간 링크에는 남아 있으니, 새 링크를 올려 주세요.":"");}
   function text(o){var left=MAX-o.n,L=[];if(o.n===MAX)L.push("북두칠성이 다 떴다.");if(o.best)L.push(o.n===2?R.m[0].nick+"·"+R.m[1].nick+" "+o.best.s+"점.":"제일 잘 맞는 둘 "+R.m[o.best.a].nick+"·"+R.m[o.best.b].nick+" "+o.best.s+"점.");
@@ -111,24 +133,28 @@
   function draw(msg){box.replaceChildren();
     if(!R){box.append(el("div",{class:"by-sky"},[el("h3",{},"우리 별자리"),el("p",{class:"cnt"},"단톡방 사람들로 북두칠성 일곱 자리를 채운다"),sky({n:0})]));
       if(msg)box.append(el("p",{class:"by-note",role:"status"},msg));
-      box.append(form("첫 별 띄우기",join),safe());mine();return;}
-    var o=read(R.m),me=R.m.filter(function(p){return p.id===R.me})[0],hint=el("p",{class:"by-dim",role:"status"}),wrap=el("div",{class:"by-wrap",hidden:true}),full=o.n>=MAX,note=msg||(R.over.length?"일곱 자리가 이미 차서 "+R.over.join(", ")+"은(는) 들어가지 못했습니다.":R.dirty&&me?"아직 이 화면에서만 보입니다. 단톡방에 다시 올려 주세요.":R.dirty?"갈라진 링크를 하나로 합쳤습니다. 단톡방에 다시 올려 주세요.":"");
+      box.append(form("별 띄우기"),safe());mine();return;}
+    var o=read(R.m),me=R.m.filter(function(p){return p.id===R.me})[0],hint=el("p",{class:"by-dim",role:"status"}),wrap=el("div",{class:"by-wrap",hidden:true}),full=o.n>=MAX,note=msg||(R.over.length?"일곱 자리가 이미 차서 "+R.over.join(", ")+"은(는) 들어가지 못했습니다.":R.dirty&&(me||R.by.length)?"아직 이 화면에서만 보입니다. 단톡방에 다시 올려 주세요.":R.dirty?"갈라진 링크를 하나로 합쳤습니다. 단톡방에 다시 올려 주세요.":"");
     box.append(el("div",{class:"by-sky"},[el("h3",{},full?"북두칠성이 다 떴다":"우리 별자리"),el("p",{class:"cnt"},full?"일곱 별이 모두 제자리에 섰다":"일곱 자리 가운데 "+NUM[o.n]+(o.n===1?"가":"이")+" 찼다"),sky(o),
-      o.say?el("p",{class:"say"},"「"+o.say.replace(/\.$/,"")+"」"):el("p",{class:"say"},o.n===1?"한 사람만 더 들어오면 시작된다":head(o.best.s))]));
+      o.say?el("p",{class:"say"},"「"+o.say.replace(/\.$/,"")+"」"):el("p",{class:"say"},o.n===1?"한 사람만 더 들어오면 시작된다":head(o.best.s)),o.base?el("p",{class:"cnt"},o.base):null]));
     var bn;if(note)box.append(bn=el("p",{class:"by-note",role:"status"},note));
-    function pair(t,q,c){return el("div",{class:c},[el("small",{},t),el("b",{},nm(R.m[q.a])+" · "+nm(R.m[q.b])),el("em",{},String(q.s))]);}
-    if(o.best)box.append(el("div",{class:"by-pairs"},[pair(o.n===2?"두 사람의 궁합":"제일 잘 맞는 둘",o.best,""),o.worst?pair("만나면 부딪치는 둘",o.worst,"bad"):null,o.calm?el("div",{},[el("small",{},"만나면 부딪치는 둘"),el("b",{},"없다"),el("small",{},"조용한 별자리")]):null]));
+    function pair(t,q,c){return el("div",{class:c},[el("small",{},t),el("b",{},nm(R.m[q.a])+" · "+nm(R.m[q.b])),el("em",{},String(q.s)),el("small",{},brief(R.m[q.a],R.m[q.b]))]);}
+    if(o.best)box.append(el("div",{class:"by-pairs"},[pair(o.n===2?"두 사람의 궁합":"제일 잘 맞는 둘",o.best,""),o.worst?pair("만나면 부딪치는 둘",o.worst,"bad"):null,o.calm?el("div",{},[el("small",{},"만나면 부딪치는 둘"),el("b",{},"없다"),el("small",{},"가장 낮은 점수도 60점 이상이다")]):null]));
     var share=el("button",{type:"button",class:me||full?"on":"",on:function(){ev("byeol-share");hint.textContent="";SH.link("우리 별자리",text(o),url()).then(function(x){if(x==="cancel")return;if(x!=="fail"){R.dirty=false;save(R);if(bn&&!msg)bn.remove();}hint.textContent=MSG[x]||"";});}},"단톡방에 올리기"),
-      jf=null,jb=me||full?null:el("button",{type:"button",class:"on",on:function(){jb.hidden=true;jf.hidden=false;jf.focusFirst();}},"나도 들어가기");
-    if(jb){jf=form("내 별 띄우기",join);jf.hidden=true;}
+      jf=null,jb=full?null:el("button",{type:"button",class:me?"":"on",on:function(){jb.hidden=true;jf.hidden=false;jf.focusFirst();}},me?"다른 사람 더 넣기":"나도 들어가기");
+    if(jb){jf=form("별 띄우기");jf.hidden=true;}
     box.append(el("div",{class:"by-act"},[jb,share]));if(jf)box.append(jf);box.append(hint);
-    box.append(el("ul",{class:"by-list"},R.m.map(function(p,i){var ol=null,li,b=el("button",{type:"button","aria-expanded":"false",on:function(){if(o.n<2)return;var op=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!op));
-        if(op){ol.remove();return;}ol=el("ol",{},R.m.filter(function(q){return q!==p}).map(function(q){return {q:q,s:score(p,q)}}).sort(function(x,y){return y.s-x.s}).map(function(z){return el("li",{},[el("span",{},nm(z.q)),el("b",{},String(z.s))])}));li.append(ol);}},
-        [el("i",{style:"background:"+J.EHEX[p.dom]}),el("b",{},p.nick+(p.id===R.me?" (나)":"")),el("small",{},J.STEMK[p.ds]+J.BRK[p.db]+" 일주 · "+J.G[p.dom].name),el("span",{},TITLE[p.ds])]);
+    box.append(el("ul",{class:"by-list"},R.m.map(function(p,i){var ol=null,li,b=el("button",{type:"button","aria-expanded":"false",on:function(){if(o.n<2&&R.by.indexOf(p.id)<0)return;var op=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!op));
+        if(op){ol.remove();return;}ol=el("ol",{},R.m.filter(function(q){return q!==p}).map(function(q){return {q:q,s:score(p,q)}}).sort(function(x,y){return y.s-x.s}).map(function(z){return el("li",{},[el("span",{},nm(z.q)),el("b",{},String(z.s)),el("small",{},why(p,z.q).map(function(w){return w[0]+" "+sg(w[1])+" — "+w[2]}).join(" / ")||"특별한 합도 충도 없다")])}));if(R.by.indexOf(p.id)>=0)ol.append(el("li",{},el("button",{type:"button",class:"lnk",on:function(){drop(p.id)}},"이 별 빼기")));li.append(ol);}},
+        [el("i",{style:"background:"+J.EHEX[p.dom]}),el("b",{},p.nick+(p.id===R.me?" (나)":"")),el("small",{},J.STEMK[p.ds]+J.BRK[p.db]+" 일주 · "+J.G[p.dom].name),el("span",{},J.DM[p.ds][0]+" — "+TITLE[p.ds])]);
       return li=el("li",{},b);})));
     box.append(safe(),el("div",{class:"by-act"},[el("button",{type:"button",class:"lnk",on:function(){var c=card(o),n="DIPPERS-byeol.png";if(window.claude&&claude.use){J.saveViaClaude(this,c,n,hint,wrap);return;}SH.image(c.blob,n,text(o),url()).then(function(x){hint.textContent=MSG[x]||"";});}},"그림으로 간직하기"),
-      me?el("button",{type:"button",class:"lnk",on:leave},"나 빼기"):null,el("button",{type:"button",class:"lnk",on:function(){R=null;setHash("#byeol");draw();root.scrollIntoView({block:"start"});}},"새 별자리")]),wrap);more();}
-  function safe(){return el("p",{class:"by-dim"},"링크에는 별명과 일주, 수호신만 담깁니다. 생년월일시는 이 기기에서 셈하고 버립니다. 점수는 사주의 궁합 보기와 조금 다를 수 있습니다.");}
+      me?el("button",{type:"button",class:"lnk",on:function(){drop(R.me)}},"나 빼기"):null,el("button",{type:"button",class:"lnk",on:function(){R=null;setHash("#byeol");draw();root.scrollIntoView({block:"start"});}},"새 별자리")]),wrap);more();}
+  function safe(){return el("div",{},[el("details",{class:"by-how"},[el("summary",{},"점수는 어떻게 나오나요?"),
+      el("p",{},"이름은 셈에 쓰지 않습니다. 생년월일을 만세력으로 풀어, 태어난 날의 두 글자(일주)를 서로 견줍니다. 62점에서 시작해 아래를 더하고 뺍니다."),
+      el("ul",{},["일간의 합(갑기·을경·병신·정임·무계) +14, 충 −6","오행이 서로 낳으면(상생) +8, 같으면 +4, 누르면(상극) −4","일지의 육합 +10, 삼합 +8, 같은 글자 +5, 충 −9, 원진 −7, 형 −5"].map(function(t){return el("li",{},t)})),
+      el("p",{},"수호신은 여덟 글자에서 가장 짙은 오행입니다. 합과 충은 명리학에서 내려오는 것이고, 점수의 크기와 별명은 재미로 붙인 것입니다. 「나의 가호」의 궁합은 여덟 글자의 오행까지 견주어서 점수가 다를 수 있습니다.")]),
+    el("p",{class:"by-dim"},"링크에는 별명과 일주, 수호신만 담깁니다. 생년월일시는 이 기기에서 셈하고 버립니다.")]);}
   function mine(){var o=load(),k=Object.keys(o).filter(function(g){return fromHash(o[g].h||"")}).sort(function(a,b){return o[b].t-o[a].t}).slice(0,3);
     if(k.length)box.append(el("div",{class:"by-act"},k.map(function(g){var r=fromHash(o[g].h);return el("button",{type:"button",class:"lnk",on:function(){R=merge(r);R.dirty=!!o[g].dirty;setHash(toHash(R));draw();}},r.m.map(function(p){return p.nick}).slice(0,3).join("·")+(r.m.length>3?" 외 "+(r.m.length-3):"")+"의 별자리 ›");})));more();}
   function more(){var app=document.getElementById("s-works");box.append(el("p",{class:"sj-more"},app?el("button",{type:"button","data-go":"s-works","data-pane":"p-peek7"},"이 수호신들이 나오는 이야기 ›"):el("a",{href:"#works"},"이 수호신들이 나오는 이야기 ›")));}
@@ -144,7 +170,7 @@
     PT.forEach(function(_,i){var p=P(i),u=R.m[i];if(u){var c=J.EHEX[u.dom];x.globalAlpha=.28;x.fillStyle=c;x.beginPath();x.arc(p[0],p[1],38,0,6.3);x.fill();x.globalAlpha=1;x.beginPath();x.arc(p[0],p[1],17,0,6.3);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(p[0],p[1],7,0,6.3);x.fill();T(u.nick,p[0],p[1]+78,"600 32px "+ui,ink);}
       else{x.strokeStyle="#7E8399";x.lineWidth=2;x.setLineDash([5,5]);x.beginPath();x.arc(p[0],p[1],12,0,6.3);x.stroke();x.setLineDash([]);T(STAR[i],p[0],p[1]+56,"400 24px "+ui,"#7E8399");}});
     var y=780;if(o.say){T("「"+o.say.replace(/\.$/,"")+"」",W/2,y,"400 40px "+ser,ink,"center",960);y+=74;}
-    [[o.n===2?"두 사람의 궁합":"제일 잘 맞는 둘",o.best,gold],["만나면 부딪치는 둘",o.worst,"#E0634C"]].forEach(function(q){if(!q[1])return;T(q[0],90,y,"400 28px "+ui,mut,"left");T(R.m[q[1].a].nick+" · "+R.m[q[1].b].nick,380,y,"600 32px "+ui,ink,"left",480);T(String(q[1].s),W-90,y,"400 46px "+ser,q[2],"right");y+=58;});
+    [[o.n===2?"두 사람의 궁합":"제일 잘 맞는 둘",o.best,gold],["만나면 부딪치는 둘",o.worst,"#E0634C"]].forEach(function(q){if(!q[1])return;T(q[0],90,y,"400 28px "+ui,mut,"left");T(R.m[q[1].a].nick+" · "+R.m[q[1].b].nick,380,y,"600 32px "+ui,ink,"left",480);T(String(q[1].s),W-90,y,"400 46px "+ser,q[2],"right");T(brief(R.m[q[1].a],R.m[q[1].b]),380,y+36,"400 23px "+ui,mut,"left",560);y+=88;});
     y+=10;x.fillStyle="rgba(237,228,204,.18)";x.fillRect(90,y-32,W-180,1);y+=14;var gap=Math.min(46,(1270-y)/Math.max(1,o.n-1||1));
     R.m.forEach(function(p){x.fillStyle=J.EHEX[p.dom];x.beginPath();x.arc(100,y-9,8,0,6.3);x.fill();T(p.nick,126,y,"600 27px "+ui,ink,"left",240);T(TITLE[p.ds],380,y,"400 27px "+ui,mut,"left",610);y+=gap;});
     T("juharok.github.io/dippers/byeol",W/2,1318,"400 25px "+ui,mut);return J.toCard(cv);}
@@ -156,5 +182,5 @@
   window.addEventListener("hashchange",function(){if(location.hash.length>7)route();});
   var sec=document.getElementById("byeol");if(sec&&window.IntersectionObserver)new IntersectionObserver(function(en){document.body.classList.toggle("by-in",en[0].isIntersecting);},{rootMargin:"-40% 0px -40% 0px"}).observe(sec);
   if(!route())draw();
-  window.DByeol={read:read,score:score,toHash:toHash,fromHash:fromHash,clean:clean};
+  window.DByeol={read:read,score:score,why:why,toHash:toHash,fromHash:fromHash,clean:clean};
 })();
