@@ -901,6 +901,7 @@ a.wcard,a.wl{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
     <section class="screen" id="s-play" data-title="놀이" hidden>
       <div class="seg" role="group" aria-label="놀이 고르기">
         <button type="button" data-pane="p-saju" aria-pressed="true">나의 가호</button>
+        <button type="button" data-pane="p-byeol" aria-pressed="false">우리 별자리</button>
       </div>
       <div class="pane" id="p-saju">
       <p class="sj-intro">신살(神煞)은 본래 사주에서 길흉을 가리는 별의 이름이다. 생년월일시를 넣으면 여덟 글자와 십성, 신살을 풀고, 다섯 수호신 가운데 누가 곁에 서 있는지 알려 준다.</p>
@@ -913,6 +914,7 @@ a.wcard,a.wl{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
 <div class="sj-out" id="sj-out" aria-live="polite"></div>
 
       </div>
+      <div class="pane" id="p-byeol" hidden><div id="byeol-root"></div></div>
       
     </section>
     <!-- 광장 -->
@@ -1180,7 +1182,7 @@ function DSHELF(root,S,onOpen){
   segs.forEach(function(b){b.addEventListener("click",function(){pane(b.dataset.pane)})});
   document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;go(b.dataset.go);if(b.dataset.pane)pane(b.dataset.pane);});
   $("h-fort").innerHTML="<small>오늘의 시진 운세 · "+Z[nowIdx][2]+"</small>"+DFORTUNE(nowIdx);
-  window.DSajuOpen=function(){go("s-play");pane("p-saju");};window.DQuizOpen=function(){go("s-play");pane("p-quiz");};
+  window.DSajuOpen=function(){go("s-play");pane("p-saju");};window.DByeolOpen=function(){go("s-play");pane("p-byeol");};window.DQuizOpen=function(){go("s-play");pane("p-quiz");};
   $("bgm").addEventListener("click",function(){var on=DBGM.toggle();this.setAttribute("aria-pressed",on?"true":"false");});
 
   // 대륙
@@ -1520,7 +1522,7 @@ window.DSHARE=(function(){
     if(R.sal.length){h+='<p class="sj-dim">사주에 끼어든 별 '+R.sal.length+'개. 살(煞)은 재앙이 아니라 쓰임이 정해지지 않은 힘이다.</p><ul>';R.sal.forEach(function(n){h+='<li><b>'+n+'</b><span>'+SALX[n][0]+'</span>'+'</li>'});h+='</ul>';}
     else h+='<p class="sj-nosal">끼어 있는 살이 없다. 드문 사주다. 별들이 조용히 지켜보고 있다.</p>';
     h+='</div></div>'+guardHTML(R,true)+'</div>';
-    out.innerHTML=h+ghFormHTML()+GOHTML();wireShare();wireGH();
+    out.innerHTML=h+ghFormHTML()+'<div class="sj-mine"><p>단톡방 사람들과는 어떤 별자리가 될까요?</p><button type="button" class="sj-minebtn" data-byeol>우리 별자리 만들기</button></div>'+GOHTML();wireShare();wireGH();
   }
 function GOHTML(){return '<p class="sj-more"><button type="button" data-go="s-works" data-pane="p-peek7">이 수호신들이 나오는 이야기 ›</button></p>';}
   var friend=false;
@@ -1715,8 +1717,8 @@ function GOHTML(){return '<p class="sj-more"><button type="button" data-go="s-wo
   if(fR||fG){if(fG)renderGH(fG,flip);else renderFriend(fR);if(window.DSajuOpen)window.DSajuOpen();gcEvent(fG?"saju-gunghap-link":"saju-friend-link");[700,1600].forEach(function(dl){setTimeout(function(){var fb=document.querySelector(".sj-friend");if(!fb)return;var sc=fb.closest(".screen");if(sc){sc.scrollTop+=fb.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;}else{window.scrollTo({top:fb.getBoundingClientRect().top+window.scrollY-120,behavior:"auto"});}},dl);});}
   else if(location.hash==="#saju"){if(window.DSajuOpen)window.DSajuOpen();}
   if(/[?&]from=saju/.test(location.search))gcEvent("saju-landing");
-  else if(!/^#saju/.test(location.hash))gcEvent("main-landing");
-  window.DSaju={calc:calc};
+  else if(!/^#(saju|byeol)/.test(location.hash))gcEvent("main-landing");
+  window.DSaju={calc:calc,last:function(){return friend?null:last},facts:facts,G:G,EHEX:EHEX,STEMK:STEMK,BRK:BRK,toCard:toCard,saveViaClaude:saveViaClaude};
 })();
 </script>
 <script>
@@ -1864,4 +1866,5 @@ window.DGB_FORM=window.DGB_FORM||{form:"1FAIpQLSeF6YXFrMYywiyO2jHp8I-fafDAWqvNkb
   load();
 })();
 </script>
+<script src="byeol/byeol.js"></script>
 <script>if("serviceWorker" in navigator){var _had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()});navigator.serviceWorker.addEventListener("controllerchange",function(){if(_had&&!window._rl){window._rl=1;location.reload();}});}</script><script>(function(){if(!/github\.io$/.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://juharok.goatcounter.com/count");document.body.appendChild(s)})()</script></body></html>
